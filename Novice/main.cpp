@@ -107,6 +107,11 @@ struct ConicalPendulum {
 	float angularVelocity; // 角速度ω
 };
 
+struct Capsule {
+	Segment segment;
+	float radius;
+};
+
 /// <summary>
 /// 加算
 /// </summary>
@@ -292,6 +297,8 @@ void DrawBezier(const Vector3& controlPoint0, const Vector3& controlPoint1, cons
 
 Vector3 Reflect(const Vector3& input, const Vector3& normal);
 
+bool IsCollisionCapsulePlane(const Capsule& capsule, const Plane& plane, float* outT, Vector3* outHitPoint);
+
 /*------------------２項演算子----------------------*/
 Vector3 operator+(const Vector3& v1, const Vector3& v2) { return Add(v1, v2); }
 
@@ -395,24 +402,30 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 			// 重力加速度を設定
 			ball.aceleration = {0.0f, -9.8f, 0.0f};
 
+			// 前の位置を記録
+			Vector3 prevPosition = ball.position;
+
 			// 速度・位置更新
 			ball.velocity += ball.aceleration * deltaTime;
 			ball.position += ball.velocity * deltaTime;
 
-			// 衝突判定
-			float d = Dot(ball.position, plane.normal) - plane.distance;
-			if (d <= ball.radius) {
+			// スイープ判定用カプセル作成
+			Capsule capsule;
+			capsule.segment.origin = prevPosition;
+			capsule.segment.diff = ball.position - prevPosition;
+			capsule.radius = ball.radius;
+
+			float t;
+			Vector3 hitPoint;
+			if (IsCollisionCapsulePlane(capsule, plane, &t, &hitPoint)) {
+				// 位置補正（ヒット点に補正）
+				ball.position = hitPoint + plane.normal * ball.radius;
+
 				// 反射ベクトル計算
 				Vector3 reflected = Reflect(ball.velocity, plane.normal);
 
-				// 速度を更新（反発係数を法線方向にだけ）
-				float e = 1.0f; // 反発係数
-				Vector3 toNormal = Dot(reflected, plane.normal) * plane.normal;
-				Vector3 tangent = reflected - toNormal;
-				ball.velocity = (-toNormal * e) + tangent;
-
-				// 地面にめり込まないよう修正
-				ball.position += plane.normal * (ball.radius - d);
+				float e = 0.8f; // 反発係数
+				ball.velocity = reflected * e;
 			}
 		}
 
@@ -1142,3 +1155,30 @@ void DrawBezier(const Vector3& controlPoint0, const Vector3& controlPoint1, cons
 }
 
 Vector3 Reflect(const Vector3& input, const Vector3& normal) { return input - 2.0f * Dot(input, normal) * normal; }
+
+bool IsCollisionCapsulePlane(const Capsule& capsule, const Plane& plane, float* outT, Vector3* outHitPoint) {
+	// 始点と終点から距離を計算
+	float d0 = Dot(capsule.segment.origin, plane.normal) - plane.distance;
+	float d1 = Dot(Add(capsule.segment.origin, capsule.segment.diff), plane.normal) - plane.distance;
+
+	if ((d0 > capsule.radius && d1 > capsule.radius) || (d0 < -capsule.radius && d1 < -capsule.radius)) {
+		return false; // どちらも離れている → 交差しない
+	}
+
+	// 線分と平面の交点割合 t を計算
+	float denom = d0 - d1;
+	if (fabsf(denom) < 1e-6f) {
+		return false; // 平行またはほぼ同一点
+	}
+
+	float t = (d0 - capsule.radius) / denom;
+	t = std::clamp(t, 0.0f, 1.0f); // セグメントの範囲に制限
+
+	if (outT)
+		*outT = t;
+	if (outHitPoint) {
+		*outHitPoint = Add(capsule.segment.origin, capsule.segment.diff * t);
+	}
+
+	return true;
+}
