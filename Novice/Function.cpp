@@ -825,11 +825,67 @@ Matrix4x4 MakeRotateAxisMatrix(const Vector3& axis, float radian) {
 	return result;
 }
 
+Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to) {
+	// 単位化
+	Vector3 u = Normalize(from);
+	Vector3 v = Normalize(to);
+
+	const float eps = 1e-6f;
+
+	// cosθ = u・v
+	float cosTheta = Dot(u, v);
+
+	// u==v（無回転）
+	if (cosTheta > 1.0f - eps) {
+		Matrix4x4 I{};
+		I.m[0][0] = 1.0f;
+		I.m[0][1] = 0.0f;
+		I.m[0][2] = 0.0f;
+		I.m[0][3] = 0.0f;
+		I.m[1][0] = 0.0f;
+		I.m[1][1] = 1.0f;
+		I.m[1][2] = 0.0f;
+		I.m[1][3] = 0.0f;
+		I.m[2][0] = 0.0f;
+		I.m[2][1] = 0.0f;
+		I.m[2][2] = 1.0f;
+		I.m[2][3] = 0.0f;
+		I.m[3][0] = 0.0f;
+		I.m[3][1] = 0.0f;
+		I.m[3][2] = 0.0f;
+		I.m[3][3] = 1.0f;
+		return I;
+	}
+
+	// u==-v（180度回転）
+	if (cosTheta < -1.0f + eps) {
+		Vector3 n{};
+		if (fabsf(u.x) > eps || fabsf(u.y) > eps) {
+			n = Vector3{u.y, -u.x, 0.0f};
+		} else {
+			n = Vector3{u.z, 0.0f, -u.x};
+		}
+		n = Normalize(n);
+
+		// 180度回転
+		return MakeRotateAxisMatrix(n, static_cast<float>(M_PI));
+	}
+
+	// n = normalize(u×v)
+	Vector3 axis = Cross(u, v);
+	float sinTheta = Length(axis); // ||u×v|| = sinθ
+	axis = axis / sinTheta;        // normalize
+
+	// 任意軸回転にぶちこむ
+	float theta = atan2f(sinTheta, cosTheta);
+	return MakeRotateAxisMatrix(axis, theta);
+}
+
 void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label) {
 	for (int row = 0; row < 4; ++row) {
 		for (int column = 0; column < 4; ++column) {
 			Novice::ScreenPrintf(x + column * kColumnWidth + 20, y + row * kRowHeight + 20, "%6.03f", matrix.m[row][column]);
 		}
+		Novice::ScreenPrintf(x, y, "%s", label);
 	}
-	Novice::ScreenPrintf(x, y, "%s", label);
 }

@@ -204,22 +204,35 @@ Vector3 operator+(const Vector3& v);
 /// <summary>
 /// スケーリングコサイン行列の作成
 /// </summary>
+/// <param name="scale">スケールベクトル</param>
 Matrix3x3 ScaleCos(Vector3 scale);
 
 /// <summary>
 /// ベクトルの射影行列の作成
 /// </summary>
+/// <param name="v">ベクトル</param>
 Matrix3x3 VectorProjection(const Vector3& v);
 
 /// <summary>
 /// クロス積の表現行列
 /// </summary>
+/// <param name="v">ベクトル</param>
 Matrix3x3 CrossProductMatrix(const Vector3& v);
 
 /// <summary>
 /// 任意軸回転行列の作成関数
 /// </summary>
+/// <param name="axis">回転軸（単位ベクトル）</param>
+/// <param name="radian">回転角（ラジアン）</param>
 Matrix4x4 MakeRotateAxisMatrix(const Vector3& axis, float radian);
+
+/// <summary>
+/// 方向ベクトルから方向ベクトルへの回転行列の作成関数	
+/// </summary>
+/// <param name="from">変換前の方向ベクトル</param>
+/// <param name="to">変換後の方向ベクトル</param>
+/// <returns>回転行列</returns>
+Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to);
 
 /// <summary>
 /// 行列描画関数
