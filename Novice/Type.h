@@ -95,3 +95,10 @@ struct Ball {
 	float radius;        // ボールの半径
 	unsigned int color;  // ボールの色
 };
+
+struct Quaternion {
+	float x; // i成分
+	float y; // j成分
+	float z; // k成分
+	float w; // スカラー成分
+};

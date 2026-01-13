@@ -889,3 +889,53 @@ void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label
 		Novice::ScreenPrintf(x, y, "%s", label);
 	}
 }
+
+Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs) {
+	Quaternion result;
+	result.w = lhs.w * rhs.w - lhs.x * rhs.x - lhs.y * rhs.y - lhs.z * rhs.z;
+	result.x = lhs.w * rhs.x + lhs.x * rhs.w + lhs.y * rhs.z - lhs.z * rhs.y;
+	result.y = lhs.w * rhs.y - lhs.x * rhs.z + lhs.y * rhs.w + lhs.z * rhs.x;
+	result.z = lhs.w * rhs.z + lhs.x * rhs.y - lhs.y * rhs.x + lhs.z * rhs.w;
+	return result;
+}
+
+Quaternion IdentityQuaternion() {
+	Quaternion result;
+	result.x = 0.0f;
+	result.y = 0.0f;
+	result.z = 0.0f;
+	result.w = 1.0f;
+	return result;
+}
+
+Quaternion Conjugate(const Quaternion& quaternion) {
+	Quaternion result;
+	result.x = -quaternion.x;
+	result.y = -quaternion.y;
+	result.z = -quaternion.z;
+	result.w = quaternion.w;
+	return result;
+}
+
+float Norm(const Quaternion& quaternion) { return sqrtf( quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z+quaternion.w * quaternion.w ); }
+
+Quaternion Normalize(const Quaternion& quaternion) {
+	float norm = Norm(quaternion);
+	Quaternion result;
+	result.x = quaternion.x / norm;
+	result.y = quaternion.y / norm;
+	result.z = quaternion.z / norm;
+	result.w = quaternion.w / norm;
+	return result;
+}
+
+Quaternion Inverse(const Quaternion& quaternion) {
+	Quaternion conjugate = Conjugate(quaternion);
+	float norm = Norm(quaternion);
+	Quaternion result;
+	result.x = conjugate.x / (norm * norm);
+	result.y = conjugate.y / (norm * norm);
+	result.z = conjugate.z / (norm * norm);
+	result.w = conjugate.w / (norm * norm);
+	return result;
+}

@@ -242,3 +242,42 @@ Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to);
 /// <param name="matrix">描画する行列</param>
 /// <param name="label">行列識別</param>
 void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label);
+
+/// <summary>
+/// Quaternionの積
+/// </summary>
+Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs);
+
+/// <summary>
+/// 単位Quaternionを返す
+/// </summary>
+/// <returns>単位Quaternion</returns>
+Quaternion IdentityQuaternion();
+
+/// <summary>
+/// 共役Quaternionを返す
+/// </summary>
+/// <param name="q">対象のQuaternion</param>
+/// <returns>共役Quaternion</returns>
+Quaternion Conjugate(const Quaternion& quaternion);
+
+/// <summary>
+/// ノルムを返す
+/// </summary>
+/// <param name="quaternion">対象のQuaternion</param>
+/// <returns>ノルム</returns>
+float Norm(const Quaternion& quaternion);
+
+/// <summary>
+/// 正規化されたQuaternionを返す
+/// </summary>
+/// <param name="quaternion">対象のQuaternion</param>
+/// <returns>正規化されたQuaternion</returns>
+Quaternion Normalize(const Quaternion& quaternion);
+
+/// <summary>
+/// 逆Quaternionを返す
+/// </summary>
+/// <param name="quaternion">対象のQuaternion</param>
+/// <returns>逆Quaternion</returns>
+Quaternion Inverse(const Quaternion& quaternion);
