@@ -19,15 +19,11 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 	char keys[256] = {0};
 	char preKeys[256] = {0};
 
-	Quaternion q1 = {2.0f, 3.0f, 4.0f, 1.0f};
-	Quaternion q2 = {1.0f, 3.0f, 5.0f, 2.0f};
-	Quaternion identity = IdentityQuaternion();
-	Quaternion conj = Conjugate(q1);
-	Quaternion inv = Inverse(q1);
-	Quaternion normal = Normalize(q1);
-	Quaternion mul1 = Multiply(q1, q2);
-	Quaternion mul2 = Multiply(q2, q1);
-	float norm = Norm(q1);
+	Quaternion rotation = MakeRotateAxisAngleQuaternion(Normalize(Vector3{1.0f, 0.4f, -0.2f}), 0.45f);
+	Vector3 pointY = {2.1f, -0.9f, 1.3f};
+	Matrix4x4 rotationMatrix = MakeRotateMatrix(rotation);
+	Vector3 rotateByQuaternion = RotateVector(pointY, rotation);
+	Vector3 rotateByMatrix = Transform(pointY, rotationMatrix);
 
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
@@ -50,13 +46,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 		/// ↓描画処理ここから
 		///
 
-		Novice::ScreenPrintf(0, 0, "%6.2f %6.2f %6.2f %6.2f : Identity", identity.x, identity.y, identity.z, identity.w);
-		Novice::ScreenPrintf(0, 20, "%6.2f %6.2f %6.2f %6.2f : Conjugate", conj.x, conj.y, conj.z, conj.w);
-		Novice::ScreenPrintf(0, 40, "%6.2f %6.2f %6.2f %6.2f : Inverse", inv.x, inv.y, inv.z, inv.w);
-		Novice::ScreenPrintf(0, 60, "%6.2f %6.2f %6.2f %6.2f : Normalize", normal.x, normal.y, normal.z, normal.w);
-		Novice::ScreenPrintf(0, 80, "%6.2f %6.2f %6.2f %6.2f : Multiply(q1, q2)", mul1.x, mul1.y, mul1.z, mul1.w);
-		Novice::ScreenPrintf(0, 100, "%6.2f %6.2f %6.2f %6.2f : Multiply(q2, q1)", mul2.x, mul2.y, mul2.z, mul2.w);
-		Novice::ScreenPrintf(0, 120, "%6.2f : Norm", norm);
+		QuaternionScreenPrintf(0, kRowHeight * 0, rotation, " : rotation");
+		MatrixScreenPrintf(0, kRowHeight * 1, rotationMatrix, "rotationMatrix");
+		VectorScreenPrintf(0, kRowHeight * 6, rotateByQuaternion, " : rotateByQuaternion");
+		VectorScreenPrintf(0, kRowHeight * 7, rotateByMatrix, " : rotateByMatrix");
 
 		///
 		/// ↑描画処理ここまで

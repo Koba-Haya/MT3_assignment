@@ -881,15 +881,6 @@ Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to) {
 	return MakeRotateAxisMatrix(axis, theta);
 }
 
-void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label) {
-	for (int row = 0; row < 4; ++row) {
-		for (int column = 0; column < 4; ++column) {
-			Novice::ScreenPrintf(x + column * kColumnWidth + 20, y + row * kRowHeight + 20, "%6.03f", matrix.m[row][column]);
-		}
-		Novice::ScreenPrintf(x, y, "%s", label);
-	}
-}
-
 Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs) {
 	Quaternion result;
 	result.w = lhs.w * rhs.w - lhs.x * rhs.x - lhs.y * rhs.y - lhs.z * rhs.z;
@@ -917,7 +908,7 @@ Quaternion Conjugate(const Quaternion& quaternion) {
 	return result;
 }
 
-float Norm(const Quaternion& quaternion) { return sqrtf( quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z+quaternion.w * quaternion.w ); }
+float Norm(const Quaternion& quaternion) { return sqrtf(quaternion.x * quaternion.x + quaternion.y * quaternion.y + quaternion.z * quaternion.z + quaternion.w * quaternion.w); }
 
 Quaternion Normalize(const Quaternion& quaternion) {
 	float norm = Norm(quaternion);
@@ -938,4 +929,85 @@ Quaternion Inverse(const Quaternion& quaternion) {
 	result.z = conjugate.z / (norm * norm);
 	result.w = conjugate.w / (norm * norm);
 	return result;
+}
+
+Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle) {
+	Quaternion result;
+	float halfAngle = angle * 0.5f;
+	float sinHalfAngle = sinf(halfAngle);
+	result.x = axis.x * sinHalfAngle;
+	result.y = axis.y * sinHalfAngle;
+	result.z = axis.z * sinHalfAngle;
+	result.w = cosf(halfAngle);
+	return Normalize(result);
+}
+
+Vector3 RotateVector(const Vector3& vector, const Quaternion& quaternion) {
+	Quaternion p;
+	p.x = vector.x;
+	p.y = vector.y;
+	p.z = vector.z;
+	p.w = 0.0f;
+	Quaternion qConjugate = Conjugate(quaternion);
+	Quaternion rotatedP = Multiply(Multiply(quaternion, p), qConjugate);
+	Vector3 result;
+	result.x = rotatedP.x;
+	result.y = rotatedP.y;
+	result.z = rotatedP.z;
+	return result;
+}
+
+Matrix4x4 MakeRotateMatrix(const Quaternion& quaternion) {
+	Matrix4x4 result;
+	float xx = quaternion.x * quaternion.x;
+	float yy = quaternion.y * quaternion.y;
+	float zz = quaternion.z * quaternion.z;
+	float ww = quaternion.w * quaternion.w;
+	float xy = quaternion.x * quaternion.y;
+	float xz = quaternion.x * quaternion.z;
+	float yz = quaternion.y * quaternion.z;
+	float wx = quaternion.w * quaternion.x;
+	float wy = quaternion.w * quaternion.y;
+	float wz = quaternion.w * quaternion.z;
+	result.m[0][0] = ww + xx - yy - zz;
+	result.m[0][1] = 2.0f * (xy + wz);
+	result.m[0][2] = 2.0f * (xz - wy);
+	result.m[0][3] = 0.0f;
+	result.m[1][0] = 2.0f * (xy - wz);
+	result.m[1][1] = ww - xx + yy - zz;
+	result.m[1][2] = 2.0f * (yz + wx);
+	result.m[1][3] = 0.0f;
+	result.m[2][0] = 2.0f * (xz + wy);
+	result.m[2][1] = 2.0f * (yz - wx);
+	result.m[2][2] = ww - xx - yy + zz;
+	result.m[2][3] = 0.0f;
+	result.m[3][0] = 0.0f;
+	result.m[3][1] = 0.0f;
+	result.m[3][2] = 0.0f;
+	result.m[3][3] = 1.0f;
+	return result;
+}
+
+void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label) {
+	for (int row = 0; row < 4; ++row) {
+		for (int column = 0; column < 4; ++column) {
+			Novice::ScreenPrintf(x + column * kColumnWidth + 20, y + row * kRowHeight + 20, "%6.03f", matrix.m[row][column]);
+		}
+		Novice::ScreenPrintf(x, y, "%s", label);
+	}
+}
+
+void QuaternionScreenPrintf(int x, int y, const Quaternion& quaternion, const char* label) {
+	Novice::ScreenPrintf(x + kColumnWidth * 0, y, "%6.02f", quaternion.x);
+	Novice::ScreenPrintf(x + kColumnWidth * 1, y, "%6.02f", quaternion.y);
+	Novice::ScreenPrintf(x + kColumnWidth * 2, y, "%6.02f", quaternion.z);
+	Novice::ScreenPrintf(x + kColumnWidth * 3, y, "%6.02f", quaternion.w);
+	Novice::ScreenPrintf(x + kColumnWidth * 4 + 20, y, "%s", label);
+}
+
+void VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label) {
+	Novice::ScreenPrintf(x + kColumnWidth * 0, y, "%6.02f", vector.x);
+	Novice::ScreenPrintf(x + kColumnWidth * 1, y, "%6.02f", vector.y);
+	Novice::ScreenPrintf(x + kColumnWidth * 2, y, "%6.02f", vector.z);
+	Novice::ScreenPrintf(x + kColumnWidth * 3 + 20, y, "%s", label);
 }

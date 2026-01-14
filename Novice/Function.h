@@ -227,7 +227,7 @@ Matrix3x3 CrossProductMatrix(const Vector3& v);
 Matrix4x4 MakeRotateAxisMatrix(const Vector3& axis, float radian);
 
 /// <summary>
-/// 方向ベクトルから方向ベクトルへの回転行列の作成関数	
+/// 方向ベクトルから方向ベクトルへの回転行列の作成関数
 /// </summary>
 /// <param name="from">変換前の方向ベクトル</param>
 /// <param name="to">変換後の方向ベクトル</param>
@@ -235,17 +235,11 @@ Matrix4x4 MakeRotateAxisMatrix(const Vector3& axis, float radian);
 Matrix4x4 DirectionToDirection(const Vector3& from, const Vector3& to);
 
 /// <summary>
-/// 行列描画関数
-/// </summary>
-/// <param name="x">X座標</param>
-/// <param name="y">Y座標</param>
-/// <param name="matrix">描画する行列</param>
-/// <param name="label">行列識別</param>
-void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label);
-
-/// <summary>
 /// Quaternionの積
 /// </summary>
+/// <param name="lhs">左辺Quaternion</param>
+/// <param name="rhs">右辺Quaternion</param>
+/// <returns>積Quaternion</returns>
 Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs);
 
 /// <summary>
@@ -281,3 +275,51 @@ Quaternion Normalize(const Quaternion& quaternion);
 /// <param name="quaternion">対象のQuaternion</param>
 /// <returns>逆Quaternion</returns>
 Quaternion Inverse(const Quaternion& quaternion);
+
+/// <summary>
+/// 軸と角度から回転Quaternionを作成する
+/// </summary>
+/// <param name="axis">回転軸（単位ベクトル）</param>
+/// <param name="angle">回転角（ラジアン）</param>
+/// <returns>回転Quaternion</returns>
+Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle);
+
+/// <summary>
+/// ベクトルをQuaternionで回転させる
+/// </summary>
+/// <param name="vector">回転させるベクトル</param>
+/// <param name="quaternion">回転Quaternion</param>
+/// <returns>回転後のベクトル</returns>
+Vector3 RotateVector(const Vector3& vector, const Quaternion& quaternion);
+
+/// <summary>
+/// Quaternionから回転行列を作成する
+/// </summary>
+/// <param name="quaternion">回転Quaternion</param>
+/// <returns>回転行列</returns>
+Matrix4x4 MakeRotateMatrix(const Quaternion& quaternion);
+
+/// <summary>
+/// 行列描画関数
+/// </summary>
+/// <param name="x">X座標</param>
+/// <param name="y">Y座標</param>
+/// <param name="matrix">描画する行列</param>
+/// <param name="label">行列識別</param>
+void MatrixScreenPrintf(int x, int y, const Matrix4x4& matrix, const char* label);
+
+/// <summary>
+/// Quaternion描画関数
+/// </summary>
+/// <param name="x">X座標</param>
+/// <param name="y">Y座標</param>
+/// <param name="quaternion">描画するQuaternion</param>
+void QuaternionScreenPrintf(int x, int y, const Quaternion& quaternion, const char* label);
+
+/// <summary>
+/// ベクトル描画関数
+/// </summary>
+/// <param name="x">X座標</param>
+/// <param name="y">Y座標</param>
+/// <param name="vector">描画するベクトル</param>
+void VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label);
