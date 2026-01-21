@@ -1011,3 +1011,40 @@ void VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label) 
 	Novice::ScreenPrintf(x + kColumnWidth * 2, y, "%6.02f", vector.z);
 	Novice::ScreenPrintf(x + kColumnWidth * 3 + 20, y, "%s", label);
 }
+
+Quaternion Slerp(const Quaternion& q1, const Quaternion& q2, float t) {
+	// 内積を計算
+	float dot = q1.x * q2.x + q1.y * q2.y + q1.z * q2.z + q1.w * q2.w;
+	// 反転が必要か確認
+	Quaternion q2Copy = q2;
+	if (dot < 0.0f) {
+		dot = -dot;
+		q2Copy.x = -q2Copy.x;
+		q2Copy.y = -q2Copy.y;
+		q2Copy.z = -q2Copy.z;
+		q2Copy.w = -q2Copy.w;
+	}
+	const float threshold = 0.9995f;
+	if (dot > threshold) {
+		// 線形補間で十分
+		Quaternion result;
+		result.x = (1.0f - t) * q1.x + t * q2Copy.x;
+		result.y = (1.0f - t) * q1.y + t * q2Copy.y;
+		result.z = (1.0f - t) * q1.z + t * q2Copy.z;
+		result.w = (1.0f - t) * q1.w + t * q2Copy.w;
+		return Normalize(result);
+	}
+	// θを計算
+	float theta_0 = acosf(dot);
+	float sinTheta_0 = sinf(theta_0);
+	float theta = theta_0 * t;
+	float sinTheta = sinf(theta);
+	float s0 = cosf(theta) - dot * sinTheta / sinTheta_0;
+	float s1 = sinTheta / sinTheta_0;
+	Quaternion result;
+	result.x = s0 * q1.x + s1 * q2Copy.x;
+	result.y = s0 * q1.y + s1 * q2Copy.y;
+	result.z = s0 * q1.z + s1 * q2Copy.z;
+	result.w = s0 * q1.w + s1 * q2Copy.w;
+	return result;
+}

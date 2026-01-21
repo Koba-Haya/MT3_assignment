@@ -51,10 +51,25 @@ Matrix4x4 MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip
 /// <returns>スクリーン座標系</returns>
 Matrix4x4 MakeViewportMatrix(float left, float top, float width, float height, float minDepth, float maxDepth);
 
+/// <summary>
+/// 平行移動行列
+/// </summary>
+/// <param name="translate">移動量</param>
+/// <returns>変換結果</returns>
 Matrix4x4 MakeRotateXMatrix(float radian);
 
+/// <summary>
+/// 回転行列Y
+/// </summary>
+/// <param name="radian">回転量</param>
+/// <returns>変換結果</returns>
 Matrix4x4 MakeRotateYMatrix(float radian);
 
+/// <summary>
+/// 回転行列Z
+/// </summary>
+/// <param name="radian">回転量</param>
+/// <returns>変換結果</returns>
 Matrix4x4 MakeRotateZMatrix(float radian);
 
 /// <summary>
@@ -323,3 +338,12 @@ void QuaternionScreenPrintf(int x, int y, const Quaternion& quaternion, const ch
 /// <param name="y">Y座標</param>
 /// <param name="vector">描画するベクトル</param>
 void VectorScreenPrintf(int x, int y, const Vector3& vector, const char* label);
+
+/// <summary>
+/// 球面線形補間関数
+/// </summary>
+/// <param name="q1">開始Quaternion</param>
+/// <param name="q2">終了Quaternion</param>
+/// <param name="t">補間パラメータ（0.0〜1.0）</param>
+/// <returns>補間結果Quaternion</returns>
+Quaternion Slerp(const Quaternion& q1, const Quaternion& q2, float t);
